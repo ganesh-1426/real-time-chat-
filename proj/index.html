@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Chat App</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
+</head>
+<body class="bg-gray-100 flex justify-center items-center h-screen">
+
+<div class="bg-white w-96 p-4 rounded shadow">
+  <h2 class="text-xl font-bold mb-2">Real-Time Chat</h2>
+
+  <input id="username" placeholder="Username" class="border w-full p-2 mb-2">
+  <input id="room" placeholder="Room name" class="border w-full p-2 mb-2">
+  <button onclick="join()" class="bg-blue-500 text-white px-4 py-2 w-full">Join</button>
+
+  <div id="chat" class="h-40 overflow-y-auto border my-2 p-2"></div>
+
+  <input id="msg" placeholder="Message" class="border w-full p-2">
+  <button onclick="send()" class="bg-green-500 text-white px-4 py-2 w-full mt-2">Send</button>
+</div>
+
+<script>
+  const socket = io("http://localhost:5000");
+  let room = "";
+
+  function join() {
+    room = document.getElementById("room").value;
+    socket.emit("joinRoom", room);
+  }
+
+  function send() {
+    const msg = document.getElementById("msg").value;
+    const username = document.getElementById("username").value;
+
+    socket.emit("chatMessage", {
+      sender: username,
+      message: msg,
+      room: room
+    });
+
+    document.getElementById("msg").value = "";
+  }
+
+  socket.on("chatMessage", (data) => {
+    const div = document.createElement("div");
+    div.innerText = `${data.sender}: ${data.message}`;
+    document.getElementById("chat").appendChild(div);
+  });
+</script>
+
+</body>
+</html>
